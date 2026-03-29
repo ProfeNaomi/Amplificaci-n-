@@ -11,13 +11,77 @@ export default function App() {
   const multipliers = [1, 2, 3, 4, 5];
   const width = 1600;
   const height = 800;
-  const paddingX = 150; 
-  const usableWidth = width - 2 * paddingX;
+  const paddingX = 80; 
+  const usableWidth = 1000 - 2 * paddingX;
+  const circlesCx = 1300;
   
   const value = numerator / denominator;
   const maxNumber = Math.max(7, Math.ceil(value));
 
   const getX = (v: number) => paddingX + (v / maxNumber) * usableWidth;
+
+  const renderCircles = (currentNum: number, currentDen: number, cy: number) => {
+    const numCircles = Math.max(1, Math.ceil(currentNum / currentDen));
+    if (numCircles > 12) return null; // Avoid rendering too many circles
+
+    let radius = 50;
+    let gap = 15;
+    
+    // Scale down if there are many circles
+    if (numCircles > 4) {
+      radius = 200 / numCircles;
+      gap = 5;
+    }
+
+    const totalWidth = numCircles * 2 * radius + (numCircles - 1) * gap;
+    const startX = circlesCx - totalWidth / 2 + radius;
+
+    const circles = [];
+    for (let c = 0; c < numCircles; c++) {
+      const paintedInThisCircle = Math.max(0, Math.min(currentDen, currentNum - c * currentDen));
+      
+      const slices = [];
+      if (currentDen === 1) {
+        slices.push(
+          <circle key="0" cx={0} cy={0} r={radius} fill={paintedInThisCircle > 0 ? "#34d399" : "white"} stroke="#059669" strokeWidth="2" />
+        );
+      } else {
+        for (let i = 0; i < currentDen; i++) {
+          const isPainted = i < paintedInThisCircle;
+          const startAngle = 2 * Math.PI * (i / currentDen) - Math.PI / 2;
+          const endAngle = 2 * Math.PI * ((i + 1) / currentDen) - Math.PI / 2;
+          const startXSlice = Math.cos(startAngle) * radius;
+          const startYSlice = Math.sin(startAngle) * radius;
+          const endXSlice = Math.cos(endAngle) * radius;
+          const endYSlice = Math.sin(endAngle) * radius;
+          const largeArcFlag = (1 / currentDen) > 0.5 ? 1 : 0;
+          
+          const pathData = [
+            `M 0 0`,
+            `L ${startXSlice.toFixed(3)} ${startYSlice.toFixed(3)}`,
+            `A ${radius} ${radius} 0 ${largeArcFlag} 1 ${endXSlice.toFixed(3)} ${endYSlice.toFixed(3)}`,
+            `Z`
+          ].join(' ');
+
+          slices.push(
+            <path 
+              key={i} 
+              d={pathData} 
+              fill={isPainted ? "#34d399" : "white"} 
+              stroke="#059669" 
+              strokeWidth="2" 
+            />
+          );
+        }
+      }
+      circles.push(
+        <g key={c} transform={`translate(${startX + c * (2 * radius + gap)}, ${cy})`}>
+          {slices}
+        </g>
+      );
+    }
+    return circles;
+  };
 
   return (
     <div className="h-screen w-screen flex flex-col bg-blue-50 overflow-hidden font-sans selection:bg-teal-200">
@@ -172,6 +236,9 @@ export default function App() {
                     </text>
                   </g>
                 </motion.g>
+
+                {/* Fraction visualization (circles) */}
+                {renderCircles(currentNum, currentDen, y)}
               </g>
             );
           })}
