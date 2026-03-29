@@ -1,0 +1,182 @@
+import React, { useState } from 'react';
+import { motion } from 'motion/react';
+
+export default function App() {
+  const [numeratorStr, setNumeratorStr] = useState("1");
+  const [denominatorStr, setDenominatorStr] = useState("2");
+
+  const numerator = isNaN(parseInt(numeratorStr)) ? 0 : parseInt(numeratorStr);
+  const denominator = isNaN(parseInt(denominatorStr)) || parseInt(denominatorStr) === 0 ? 1 : parseInt(denominatorStr);
+
+  const multipliers = [1, 2, 3, 4, 5];
+  const width = 1600;
+  const height = 800;
+  const paddingX = 150; 
+  const usableWidth = width - 2 * paddingX;
+  
+  const value = numerator / denominator;
+  const maxNumber = Math.max(7, Math.ceil(value));
+
+  const getX = (v: number) => paddingX + (v / maxNumber) * usableWidth;
+
+  return (
+    <div className="h-screen w-screen flex flex-col bg-blue-50 overflow-hidden font-sans selection:bg-teal-200">
+      {/* Distinct Title Box */}
+      <header className="bg-gradient-to-r from-blue-800 to-teal-700 text-white py-4 px-8 shadow-lg z-20 shrink-0">
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-wide text-center uppercase">
+          Amplificación de Fracciones
+        </h1>
+      </header>
+
+      {/* Controls and Immediate Results */}
+      <div className="bg-white shadow-md z-10 py-4 px-6 flex flex-wrap items-center justify-center gap-6 md:gap-10 shrink-0">
+        {/* Input Fraction */}
+        <div className="flex items-center gap-4">
+          <span className="text-xl font-bold text-blue-900 uppercase tracking-wider">Fracción:</span>
+          <div className="flex flex-col items-center">
+            <input 
+              type="number" 
+              value={numeratorStr} 
+              onChange={e => setNumeratorStr(e.target.value)}
+              className="w-16 text-center text-3xl font-bold bg-blue-100 rounded-lg border-2 border-transparent focus:border-teal-500 focus:ring-0 outline-none text-blue-900 py-1 transition-colors"
+              min="0"
+            />
+            <div className="w-16 h-1 bg-blue-900 my-1 rounded-full"></div>
+            <input 
+              type="number" 
+              value={denominatorStr} 
+              onChange={e => setDenominatorStr(e.target.value)}
+              className="w-16 text-center text-3xl font-bold bg-blue-100 rounded-lg border-2 border-transparent focus:border-teal-500 focus:ring-0 outline-none text-blue-900 py-1 transition-colors"
+              min="1"
+            />
+          </div>
+        </div>
+
+        {/* Amplified Results Sequence */}
+        <div className="flex items-center gap-3 md:gap-5 bg-blue-50/80 px-6 py-2 rounded-2xl border border-blue-200">
+          <div className="flex flex-col items-center text-blue-900 font-bold text-2xl">
+            <span>{numerator}</span>
+            <div className="w-10 h-0.5 bg-blue-900 my-1"></div>
+            <span>{denominator}</span>
+          </div>
+          
+          {multipliers.slice(1).map(m => (
+            <React.Fragment key={m}>
+              <span className="text-teal-600 font-black text-3xl">=</span>
+              <div className="flex flex-col items-center text-teal-800 font-bold text-2xl">
+                <span>{numerator * m}</span>
+                <div className="w-10 h-0.5 bg-teal-800 my-1"></div>
+                <span>{denominator * m}</span>
+              </div>
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+
+      {/* Visualization Area */}
+      <div className="flex-1 w-full p-4 md:p-8 overflow-hidden flex items-center justify-center">
+        <svg 
+          viewBox={`0 0 ${width} ${height}`} 
+          className="w-full h-full max-h-full drop-shadow-sm"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          {/* Vertical highlight line */}
+          <motion.line
+            animate={{ x1: getX(value), x2: getX(value) }}
+            y1={40}
+            y2={height - 40}
+            stroke="#10b981" // emerald-500
+            strokeWidth="4"
+            strokeDasharray="12 12"
+            transition={{ type: "spring", bounce: 0.2, duration: 0.8 }}
+          />
+
+          {multipliers.map((m, i) => {
+            const y = 120 + i * 140;
+            const currentNum = numerator * m;
+            const currentDen = denominator * m;
+            
+            // Generate ticks
+            const fractionTicks = [];
+            if (currentDen <= 100) {
+              for (let k = 0; k <= maxNumber * currentDen; k++) {
+                if (k % currentDen !== 0) {
+                  fractionTicks.push(
+                    <line 
+                      key={`frac-${k}`} 
+                      x1={getX(k / currentDen)} 
+                      y1={y - 12} 
+                      x2={getX(k / currentDen)} 
+                      y2={y + 12} 
+                      stroke="#93c5fd" // blue-300
+                      strokeWidth="3" 
+                      strokeLinecap="round"
+                    />
+                  );
+                }
+              }
+            }
+
+            const integerTicks = [];
+            for (let k = 0; k <= maxNumber; k++) {
+              integerTicks.push(
+                <g key={`int-${k}`}>
+                  <line 
+                    x1={getX(k)} 
+                    y1={y - 24} 
+                    x2={getX(k)} 
+                    y2={y + 24} 
+                    stroke="#1e3a8a" // blue-900
+                    strokeWidth="5" 
+                    strokeLinecap="round"
+                  />
+                  <text x={getX(k)} y={y + 65} textAnchor="middle" className="text-4xl font-bold fill-blue-900">
+                    {k}
+                  </text>
+                </g>
+              );
+            }
+
+            return (
+              <g key={`line-${m}`}>
+                {/* Label for the line */}
+                <text x={paddingX - 40} y={y + 12} textAnchor="end" className="text-4xl font-bold fill-teal-700">
+                  {m === 1 ? 'x1' : `x${m}`}
+                </text>
+
+                {/* Main horizontal line */}
+                <line 
+                  x1={getX(0)} 
+                  y1={y} 
+                  x2={getX(maxNumber)} 
+                  y2={y} 
+                  stroke="#1e3a8a" // blue-900
+                  strokeWidth="6" 
+                  strokeLinecap="round"
+                />
+                
+                {/* Ticks */}
+                {fractionTicks}
+                {integerTicks}
+
+                {/* Highlighted fraction */}
+                <motion.g 
+                  animate={{ x: getX(value), y: y }}
+                  transition={{ type: "spring", bounce: 0.2, duration: 0.8 }}
+                >
+                  <circle cx="0" cy="0" r="14" fill="#059669" /* emerald-600 */ />
+                  <g transform="translate(0, -65)">
+                    <rect x="-60" y="-35" width="120" height="70" rx="35" fill="#059669" />
+                    <text x="0" y="10" textAnchor="middle" className="text-3xl font-bold fill-white">
+                      {currentNum}/{currentDen}
+                    </text>
+                  </g>
+                </motion.g>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  );
+}
