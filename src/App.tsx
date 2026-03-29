@@ -11,9 +11,9 @@ export default function App() {
   const multipliers = [1, 2, 3, 4, 5];
   const width = 1600;
   const height = 800;
-  const paddingX = 80; 
-  const usableWidth = 1000 - 2 * paddingX;
-  const circlesCx = 1300;
+  const paddingX = 100; 
+  const usableWidth = 1100;
+  const circlesCx = 1420;
   
   const value = numerator / denominator;
   const maxNumber = Math.max(7, Math.ceil(value));
@@ -24,13 +24,13 @@ export default function App() {
     const numCircles = Math.max(1, Math.ceil(currentNum / currentDen));
     if (numCircles > 12) return null; // Avoid rendering too many circles
 
-    let radius = 50;
+    let radius = 65;
     let gap = 15;
     
     // Scale down if there are many circles
-    if (numCircles > 4) {
-      radius = 200 / numCircles;
-      gap = 5;
+    const maxTotalWidth = 320;
+    if (numCircles * 2 * radius + (numCircles - 1) * gap > maxTotalWidth) {
+      radius = (maxTotalWidth - (numCircles - 1) * gap) / (2 * numCircles);
     }
 
     const totalWidth = numCircles * 2 * radius + (numCircles - 1) * gap;
@@ -150,7 +150,7 @@ export default function App() {
             y1={40}
             y2={height - 40}
             stroke="#10b981" // emerald-500
-            strokeWidth="4"
+            strokeWidth="5"
             strokeDasharray="12 12"
             transition={{ type: "spring", bounce: 0.2, duration: 0.8 }}
           />
@@ -169,11 +169,11 @@ export default function App() {
                     <line 
                       key={`frac-${k}`} 
                       x1={getX(k / currentDen)} 
-                      y1={y - 12} 
+                      y1={y - 15} 
                       x2={getX(k / currentDen)} 
-                      y2={y + 12} 
+                      y2={y + 15} 
                       stroke="#93c5fd" // blue-300
-                      strokeWidth="3" 
+                      strokeWidth="4" 
                       strokeLinecap="round"
                     />
                   );
@@ -187,14 +187,14 @@ export default function App() {
                 <g key={`int-${k}`}>
                   <line 
                     x1={getX(k)} 
-                    y1={y - 24} 
+                    y1={y - 28} 
                     x2={getX(k)} 
-                    y2={y + 24} 
+                    y2={y + 28} 
                     stroke="#1e3a8a" // blue-900
-                    strokeWidth="5" 
+                    strokeWidth="6" 
                     strokeLinecap="round"
                   />
-                  <text x={getX(k)} y={y + 65} textAnchor="middle" className="text-4xl font-bold fill-blue-900">
+                  <text x={getX(k)} y={y + 75} textAnchor="middle" className="text-5xl font-bold fill-blue-900">
                     {k}
                   </text>
                 </g>
@@ -204,7 +204,7 @@ export default function App() {
             return (
               <g key={`line-${m}`}>
                 {/* Label for the line */}
-                <text x={paddingX - 40} y={y + 12} textAnchor="end" className="text-4xl font-bold fill-teal-700">
+                <text x={paddingX - 40} y={y + 12} textAnchor="end" className="text-5xl font-bold fill-teal-700">
                   {m === 1 ? 'x1' : `x${m}`}
                 </text>
 
@@ -215,7 +215,7 @@ export default function App() {
                   x2={getX(maxNumber)} 
                   y2={y} 
                   stroke="#1e3a8a" // blue-900
-                  strokeWidth="6" 
+                  strokeWidth="8" 
                   strokeLinecap="round"
                 />
                 
@@ -228,10 +228,10 @@ export default function App() {
                   animate={{ x: getX(value), y: y }}
                   transition={{ type: "spring", bounce: 0.2, duration: 0.8 }}
                 >
-                  <circle cx="0" cy="0" r="14" fill="#059669" /* emerald-600 */ />
-                  <g transform="translate(0, -65)">
-                    <rect x="-60" y="-35" width="120" height="70" rx="35" fill="#059669" />
-                    <text x="0" y="10" textAnchor="middle" className="text-3xl font-bold fill-white">
+                  <circle cx="0" cy="0" r="18" fill="#059669" />
+                  <g transform="translate(0, -75)">
+                    <rect x="-70" y="-40" width="140" height="80" rx="40" fill="#059669" />
+                    <text x="0" y="12" textAnchor="middle" className="text-4xl font-bold fill-white">
                       {currentNum}/{currentDen}
                     </text>
                   </g>
